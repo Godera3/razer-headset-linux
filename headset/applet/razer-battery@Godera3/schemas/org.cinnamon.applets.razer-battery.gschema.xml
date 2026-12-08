@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.cinnamon.applets.razer-battery" path="/org/cinnamon/applets/razer-battery/">
+    <key name="poll-interval" type="i">
+      <default>60</default>
+      <summary>Poll Interval (seconds)</summary>
+      <description>How often to check battery level (10-3600 seconds)</description>
+      <range min="10" max="3600"/>
+    </key>
+    <key name="low-threshold" type="i">
+      <default>20</default>
+      <summary>Low Battery Threshold (%)</summary>
+      <description>Show red warning below this percentage</description>
+      <range min="5" max="50"/>
+    </key>
+    <key name="medium-threshold" type="i">
+      <default>50</default>
+      <summary>Medium Battery Threshold (%)</summary>
+      <description>Show yellow warning below this percentage</description>
+      <range min="10" max="80"/>
+    </key>
+    <key name="show-percentage" type="b">
+      <default>true</default>
+      <summary>Show Percentage in Panel</summary>
+      <description>Display battery percentage next to icon</description>
+    </key>
+    <key name="show-charging-icon" type="b">
+      <default>true</default>
+      <summary>Show Charging Indicator</summary>
+      <description>Display charging bolt icon when charging</description>
+    </key>
+    <key name="device-vid" type="i">
+      <default>5426</default>
+      <summary>Device Vendor ID (decimal)</summary>
+      <description>USB Vendor ID for target Razer headset (0x1532 = 5426)</description>
+      <range min="0" max="65535"/>
+    </key>
+    <key name="device-pid" type="i">
+      <default>1396</default>
+      <summary>Device Product ID (decimal)</summary>
+      <description>USB Product ID for target Razer headset (0x0574 = 1396 for Barracuda X Chroma)</description>
+      <range min="0" max="65535"/>
+    </key>
+    <key name="control-panel-command" type="s">
+      <default>"/usr/bin/python3 /home/gabriel/Desktop/Reverse-Engineering-Workspaces/Peripherals/Gaming-Peripheral-Controllers/headset/frontend/main_window.py"
+</default>
+      <summary>Control Panel Command</summary>
+      <description>Command to launch the control panel GUI</description>
+    </key>
+    <key name="enable-notifications" type="b">
+      <default>true</default>
+      <summary>Enable Low Battery Notifications</summary>
+      <description>Show desktop notification when battery crosses thresholds</description>
+    </key>
+    <key name="notification-thresholds" type="as">
+      <default>["20", "10", "5"]
+</default>
+      <summary>Notification Thresholds (%)</summary>
+      <description>Battery levels at which to send notifications (comma-separated)</description>
+    </key>
+  </schema>
+</schemalist>

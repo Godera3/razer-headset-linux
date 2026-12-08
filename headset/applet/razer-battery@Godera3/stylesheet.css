@@ -1,0 +1,41 @@
+/* Razer Barracuda Battery Applet Styles */
+
+.razer-battery-applet {
+    /* Base applet styling */
+}
+
+.razer-battery-applet .popup-menu-item {
+    padding: 4px 8px;
+}
+
+.razer-battery-applet .popup-device-menu-item {
+    padding: 6px 10px;
+}
+
+.razer-battery-applet .battery-critical {
+    color: #ff5555;
+    font-weight: bold;
+}
+
+.razer-battery-applet .battery-low {
+    color: #fce94f;
+    font-weight: bold;
+}
+
+.razer-battery-applet .battery-good {
+    color: #8ae234;
+}
+
+.razer-battery-applet .battery-charging {
+    color: #8ae234;
+    font-weight: bold;
+}
+
+.razer-battery-applet .battery-disconnected {
+    color: #888888;
+}
+
+.razer-battery-applet .device-label {
+    font-weight: bold;
+    font-size: 1.1em;
+}

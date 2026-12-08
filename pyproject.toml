@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "razer-headset-linux"
+version = "0.1.0"
+description = "Linux userspace driver for Razer Barracuda X Chroma headset"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Gabriel", email = "gabriel@example.com"}]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.scripts]
+barracuda = "headset.cli.barracuda:main"
+razer-volume-daemon = "headset.cli.volume_daemon:main"
+razer-sidetone-daemon = "headset.cli.sidetone_daemon:main"
+razer-mute-watcher = "headset.cli.mute_watcher:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["headset*"]

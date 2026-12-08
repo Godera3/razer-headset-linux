@@ -1,0 +1,11 @@
+{
+    "uuid": "razer-battery@Godera3",
+    "name": "Razer Barracuda Battery",
+    "description": "Displays battery percentage and status for Razer Barracuda headsets",
+    "icon": "audio-headset-symbolic",
+    "version": "2.0.0",
+    "cinnamon-version": ["5.0", "5.2", "5.4", "5.6", "5.8", "6.0"],
+    "author": "Godera3",
+    "settings-schema": "org.cinnamon.applets.razer-battery",
+    "max-instances": -1
+}

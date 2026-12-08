@@ -1,0 +1,66 @@
+{
+    "header": {
+        "type": "section",
+        "description": "Razer Barracuda Battery Settings"
+    },
+    "poll-interval": {
+        "type": "spinbutton",
+        "default": 60,
+        "min": 10,
+        "max": 3600,
+        "step": 10,
+        "description": "Poll Interval (seconds)"
+    },
+    "low-threshold": {
+        "type": "spinbutton",
+        "default": 20,
+        "min": 5,
+        "max": 50,
+        "step": 1,
+        "description": "Low Battery Threshold (%)"
+    },
+    "medium-threshold": {
+        "type": "spinbutton",
+        "default": 50,
+        "min": 10,
+        "max": 80,
+        "step": 1,
+        "description": "Medium Battery Threshold (%)"
+    },
+    "show-percentage": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Percentage in Panel"
+    },
+    "show-charging-icon": {
+        "type": "switch",
+        "default": true,
+        "description": "Show Charging Indicator"
+    },
+    "device-vid": {
+        "type": "spinbutton",
+        "default": 5426,
+        "min": 0,
+        "max": 65535,
+        "step": 1,
+        "description": "Device Vendor ID (decimal)"
+    },
+    "device-pid": {
+        "type": "spinbutton",
+        "default": 1396,
+        "min": 0,
+        "max": 65535,
+        "step": 1,
+        "description": "Device Product ID (decimal)"
+    },
+    "enable-notifications": {
+        "type": "switch",
+        "default": true,
+        "description": "Enable Low Battery Notifications"
+    },
+    "notification-thresholds": {
+        "type": "entry",
+        "default": "20,10,5",
+        "description": "Notification Thresholds (comma-separated)"
+    }
+}
