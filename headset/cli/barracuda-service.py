@@ -15,6 +15,7 @@ without touching hardware.
 """
 import json
 import os
+import re
 import select
 import subprocess
 import sys
@@ -107,13 +108,109 @@ def sync_leds(shared, force=False):
             write_led(MIC_LED, want, force)
 
 
+_audio_lock = threading.Lock()
+_audio_last = 0.0
+
+
+def _razer_card_state():
+    """Return (card_name, active_profile) for the Razer USB audio card."""
+    out = pactl("list", "cards")
+    for block in out.split("Card #")[1:]:
+        if "Razer_Barracuda_X_Chroma" not in block:
+            continue
+        name = re.search(r"^\s*Name:\s*(\S+)", block, re.M)
+        prof = re.search(r"Active Profile:\s*(\S+)", block)
+        if name and prof:
+            return name.group(1), prof.group(1)
+    return None, None
+
+
+def _razer_digital_sink():
+    for line in pactl("list", "sinks", "short").splitlines():
+        parts = line.split("\t")
+        if (len(parts) >= 2 and "Razer_Barracuda_X_Chroma" in parts[1]
+                and "iec958-stereo" in parts[1]):
+            return parts[1]
+    return None
+
+
+def _sink_volume_pct(sink):
+    out = subprocess.run(["wpctl", "get-volume", sink],
+                         capture_output=True, text=True).stdout
+    m = re.search(r"Volume:\s*([0-9.]+)", out)
+    if not m:
+        return None
+    return max(0, min(150, int(round(float(m.group(1)) * 100))))
+
+
+def fix_audio_route(reason="startup"):
+    """Re-seat the Razer Digital profile without changing the user's setup.
+
+    On this dongle the first Digital Stereo (IEC958) activation after power-on
+    comes up quiet even at 150% sink volume. Toggling Analog -> Digital in the
+    sound panel fixes it. This reproduces that toggle and then restores the
+    Digital default sink, volume and mute state. No-op for non-Digital profiles
+    or when the headset is not the default output.
+    """
+    global _audio_last
+    with _audio_lock:
+        if time.time() - _audio_last < 3:
+            return
+        card = profile = None
+        for _ in range(20):  # give the USB card up to 5 s to enumerate
+            card, profile = _razer_card_state()
+            if card:
+                break
+            time.sleep(0.25)
+        if not card or not profile:
+            log(f"audio route: Razer card not present ({reason})")
+            return
+        if "iec958-stereo" not in profile:
+            log(f"audio route: active profile {profile}, no cycle needed ({reason})")
+            return
+        old_default = pactl("get-default-sink").strip()
+        if "Razer_Barracuda" not in old_default:
+            log(f"audio route: headset is not default sink ({reason})")
+            return
+        old_vol = _sink_volume_pct("@DEFAULT_AUDIO_SINK@")
+        old_mute = pactl("get-sink-mute", "@DEFAULT_SINK@").strip().endswith("yes")
+        analog = ("output:analog-stereo+input:mono-fallback"
+                  if "input:mono-fallback" in profile else "output:analog-stereo")
+        _audio_last = time.time()
+        subprocess.run(["pactl", "set-card-profile", card, analog],
+                       capture_output=True)
+        time.sleep(0.4)
+        subprocess.run(["pactl", "set-card-profile", card, profile],
+                       capture_output=True)
+        time.sleep(0.4)
+        new_sink = _razer_digital_sink()
+        if new_sink:
+            if pactl("get-default-sink").strip() != new_sink:
+                subprocess.run(["pactl", "set-default-sink", new_sink],
+                               capture_output=True)
+            if old_vol is not None:
+                subprocess.run(["pactl", "set-sink-volume", new_sink,
+                                f"{old_vol}%"], capture_output=True)
+            if old_mute:
+                subprocess.run(["pactl", "set-sink-mute", new_sink, "1"],
+                               capture_output=True)
+        _, new_profile = _razer_card_state()
+        log(f"audio route: cycled {profile} -> analog -> {new_profile} ({reason})")
+
+
 def pactl_events(shared):
     while True:
         proc = subprocess.Popen(
             ["stdbuf", "-oL", "pactl", "subscribe"],
             stdout=subprocess.PIPE, text=True)
-        for _ in proc.stdout:
-            sync_leds(shared)
+        for line in proc.stdout:
+            # Only sink/source/server changes affect the LEDs. Reacting to
+            # client events would feed back on ourselves: each `pactl` query
+            # spawns a short-lived client, whose add/remove events would
+            # trigger another query forever.
+            if ("on sink " in line or "on source " in line
+                    or "on server " in line):
+                sync_leds(shared)
         proc.wait()
         time.sleep(1)
 
@@ -143,6 +240,10 @@ def hidraw_loop(shared):
             time.sleep(2)
             continue
         log(f"watching {node}")
+        # Headset powered on / re-plugged: the USB audio card comes up with
+        # the same quiet Digital route, so re-seat it once.
+        threading.Thread(target=fix_audio_route,
+                         args=("headset-connect",), daemon=True).start()
         try:
             while True:
                 select.select([fd], [], [])
@@ -267,6 +368,8 @@ def main():
     shared = Shared()
     sync_leds(shared, force=True)
     log("initial sync done")
+    threading.Thread(target=fix_audio_route, args=("startup",),
+                     daemon=True).start()
     threading.Thread(target=pactl_events, args=(shared,), daemon=True).start()
     threading.Thread(target=hidraw_loop, args=(shared,), daemon=True).start()
     threading.Thread(target=sidetone_auto, daemon=True).start()
